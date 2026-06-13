@@ -1,0 +1,42 @@
+from fastapi import FastAPI
+from fastapi import HTTPException
+
+from app.schemas import PatientData
+from app.predictor import predict_heart_disease
+from app.logger import logger
+
+app = FastAPI(
+    title="Heartlytics API",
+    version="1.0.0",
+    description="Heart Disease Risk Prediction API"
+)
+
+@app.get("/")
+def home():
+    return {"message": "Heartlytics API Running"}
+
+@app.post("/predict")
+def predict(data: PatientData):
+
+    try:
+
+        result = predict_heart_disease(data)
+
+        logger.info(
+            f"Prediction Generated | Risk={result['risk_score']}"
+        )
+
+        return result
+
+    except Exception as e:
+
+        logger.error(str(e))
+
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed"
+        )
+    @app.post("/predict")
+    def predict(data: PatientData):
+        result = predict_heart_disease(data)
+        return result
