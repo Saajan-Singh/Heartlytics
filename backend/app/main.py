@@ -5,6 +5,13 @@ from app.schemas import PatientData
 from app.predictor import predict_heart_disease
 from app.logger import logger
 
+# Database imports
+from app.database import engine, Base
+from models.user import User
+
+# Create tables
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI(
     title="Heartlytics API",
     version="1.0.0",
@@ -17,9 +24,7 @@ def home():
 
 @app.post("/predict")
 def predict(data: PatientData):
-
     try:
-
         result = predict_heart_disease(data)
 
         logger.info(
@@ -29,14 +34,9 @@ def predict(data: PatientData):
         return result
 
     except Exception as e:
-
         logger.error(str(e))
 
         raise HTTPException(
             status_code=500,
             detail="Prediction failed"
         )
-    @app.post("/predict")
-    def predict(data: PatientData):
-        result = predict_heart_disease(data)
-        return result
