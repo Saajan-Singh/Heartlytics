@@ -23,13 +23,21 @@ app = FastAPI(
 def home():
     return {"message": "Heartlytics API Running"}
 
+
+from fastapi import Depends
+from app.security import get_current_user
+from models.user import User
+
 @app.post("/predict")
-def predict(data: PatientData):
+def predict(
+    data: PatientData,
+    current_user: User = Depends(get_current_user)
+):
     try:
         result = predict_heart_disease(data)
 
         logger.info(
-            f"Prediction Generated | Risk={result['risk_score']}"
+            f"Prediction Generated | User={current_user.email} | Risk={result['risk_score']}"
         )
 
         return result
@@ -41,6 +49,15 @@ def predict(data: PatientData):
             status_code=500,
             detail="Prediction failed"
         )
+    
+    prediction = Prediction(
+        risk=result["risk"],
+        risk_score=result["risk_score"],
+        user_id=current_user.id
+    )
+
+    db.add(prediction)
+    db.commit()
     
 from fastapi import Depends
 from sqlalchemy.orm import Session
@@ -79,3 +96,58 @@ def register(
     return {
         "message": "User registered successfully"
     }
+
+
+from app.auth import verify_password
+from app.auth_schemas import UserLogin
+from app.security import create_access_token
+
+@app.post("/login")
+def login(
+    user: UserLogin,
+    db: Session = Depends(get_db)
+):
+
+    db_user = db.query(User).filter(
+        User.email == user.email
+    ).first()
+
+    if not db_user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    if not verify_password(
+        user.password,
+        db_user.password
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    token = create_access_token(
+        {"sub": db_user.email}
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+from models.prediction import Prediction
+
+@app.get("/history")
+def get_history(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    predictions = db.query(
+        Prediction
+    ).filter(
+        Prediction.user_id == current_user.id
+    ).all()
+
+    return predictions
