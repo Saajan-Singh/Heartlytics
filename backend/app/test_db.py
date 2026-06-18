@@ -1,6 +1,6 @@
 # test_db.py
 
-from database import engine
+from app.database import engine
 
 try:
     conn = engine.connect()

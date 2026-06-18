@@ -1,6 +1,11 @@
 from pydantic import BaseModel, Field
 
 class PatientData(BaseModel):
+    """
+    Patient data schema matching the 10 features used by the ML model.
+    Feature order matches features.pkl:
+    ['age', 'sex', 'cp', 'trestbps', 'chol', 'thalch', 'exang', 'oldpeak', 'ca', 'thal']
+    """
 
     age: int = Field(..., ge=18, le=120)
 
@@ -12,17 +17,11 @@ class PatientData(BaseModel):
 
     chol: int = Field(..., ge=100, le=700)
 
-    fbs: int = Field(..., ge=0, le=1)
-
-    restecg: int = Field(..., ge=0, le=2)
-
-    thalach: int = Field(..., ge=50, le=250)
+    thalch: int = Field(..., ge=50, le=250)
 
     exang: int = Field(..., ge=0, le=1)
 
     oldpeak: float = Field(..., ge=0)
-
-    slope: int = Field(..., ge=0, le=2)
 
     ca: int = Field(..., ge=0, le=4)
 

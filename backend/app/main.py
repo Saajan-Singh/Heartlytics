@@ -1,16 +1,27 @@
-from fastapi import FastAPI
-from fastapi import HTTPException
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from sqlalchemy import func
 
 from app.schemas import PatientData
 from app.predictor import predict_heart_disease
 from app.logger import logger
-
-
-# Database imports
-from app.database import engine, Base
+from app.database import engine, Base, get_db
+from app.auth import hash_password, verify_password
+from app.auth_schemas import UserCreate, UserLogin
+from app.security import create_access_token, get_current_user
 from models.user import User
+from models.prediction import Prediction
 
-# Create tables
+# Load .env
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(env_path)
+
+# Create tables (both User and Prediction are now imported before this call)
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -19,53 +30,24 @@ app = FastAPI(
     description="Heart Disease Risk Prediction API"
 )
 
+# CORS middleware — allow frontend origin
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        os.getenv("FRONTEND_URL", "http://localhost:5173"),
+        "http://localhost:5173",
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 @app.get("/")
 def home():
     return {"message": "Heartlytics API Running"}
 
-
-from fastapi import Depends
-from app.security import get_current_user
-from models.user import User
-
-@app.post("/predict")
-def predict(
-    data: PatientData,
-    current_user: User = Depends(get_current_user)
-):
-    try:
-        result = predict_heart_disease(data)
-
-        logger.info(
-            f"Prediction Generated | User={current_user.email} | Risk={result['risk_score']}"
-        )
-
-        return result
-
-    except Exception as e:
-        logger.error(str(e))
-
-        raise HTTPException(
-            status_code=500,
-            detail="Prediction failed"
-        )
-    
-    prediction = Prediction(
-        risk=result["risk"],
-        risk_score=result["risk_score"],
-        user_id=current_user.id
-    )
-
-    db.add(prediction)
-    db.commit()
-    
-from fastapi import Depends
-from sqlalchemy.orm import Session
-
-from app.database import get_db
-from app.auth import hash_password
-from app.auth_schemas import UserCreate
-from models.user import User
 
 @app.post("/register")
 def register(
@@ -97,10 +79,6 @@ def register(
         "message": "User registered successfully"
     }
 
-
-from app.auth import verify_password
-from app.auth_schemas import UserLogin
-from app.security import create_access_token
 
 @app.post("/login")
 def login(
@@ -136,7 +114,41 @@ def login(
         "token_type": "bearer"
     }
 
-from models.prediction import Prediction
+
+@app.post("/predict")
+def predict(
+    data: PatientData,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        result = predict_heart_disease(data)
+
+        logger.info(
+            f"Prediction Generated | User={current_user.email} | Risk={result['risk_score']}"
+        )
+
+        # Save prediction to database (was dead code — now properly inside the try block)
+        prediction = Prediction(
+            risk=str(result["prediction"]),
+            risk_score=result["risk_score"],
+            risk_level=result["Risk Level"],
+            user_id=current_user.id
+        )
+
+        db.add(prediction)
+        db.commit()
+
+        return result
+
+    except Exception as e:
+        logger.error(str(e))
+
+        raise HTTPException(
+            status_code=500,
+            detail="Prediction failed"
+        )
+
 
 @app.get("/history")
 def get_history(
@@ -148,6 +160,70 @@ def get_history(
         Prediction
     ).filter(
         Prediction.user_id == current_user.id
+    ).order_by(
+        Prediction.created_at.desc()
     ).all()
 
-    return predictions
+    return [
+        {
+            "id": p.id,
+            "risk": p.risk,
+            "risk_score": p.risk_score,
+            "risk_level": p.risk_level,
+            "created_at": p.created_at.isoformat() if p.created_at else None
+        }
+        for p in predictions
+    ]
+
+
+@app.get("/dashboard")
+def get_dashboard(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Dashboard endpoint returning aggregate prediction statistics for the current user."""
+
+    total = db.query(func.count(Prediction.id)).filter(
+        Prediction.user_id == current_user.id
+    ).scalar() or 0
+
+    high = db.query(func.count(Prediction.id)).filter(
+        Prediction.user_id == current_user.id,
+        Prediction.risk_level == "High"
+    ).scalar() or 0
+
+    medium = db.query(func.count(Prediction.id)).filter(
+        Prediction.user_id == current_user.id,
+        Prediction.risk_level == "Medium"
+    ).scalar() or 0
+
+    low = db.query(func.count(Prediction.id)).filter(
+        Prediction.user_id == current_user.id,
+        Prediction.risk_level == "Low"
+    ).scalar() or 0
+
+    avg_score = db.query(func.avg(Prediction.risk_score)).filter(
+        Prediction.user_id == current_user.id
+    ).scalar()
+
+    latest = db.query(Prediction).filter(
+        Prediction.user_id == current_user.id
+    ).order_by(
+        Prediction.created_at.desc()
+    ).first()
+
+    return {
+        "total_predictions": total,
+        "high_risk": high,
+        "medium_risk": medium,
+        "low_risk": low,
+        "average_risk_score": round(float(avg_score), 4) if avg_score else 0,
+        "latest_prediction": {
+            "id": latest.id,
+            "risk": latest.risk,
+            "risk_score": latest.risk_score,
+            "risk_level": latest.risk_level,
+            "created_at": latest.created_at.isoformat() if latest.created_at else None
+        } if latest else None,
+        "user_name": current_user.name
+    }

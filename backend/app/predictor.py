@@ -1,22 +1,15 @@
 import numpy as np
-from app.model_loader import MODEL, SCALER
+from app.model_loader import MODEL, SCALER, FEATURES
 
 def predict_heart_disease(data):
+    """
+    Predict heart disease risk using the ML model.
+    Uses FEATURES list from features.pkl to ensure correct feature ordering.
+    """
 
+    # Build feature array in the exact order the model expects
     features = np.array([[
-        data.age,
-        data.sex,
-        data.cp,
-        data.trestbps,
-        data.chol,
-        data.fbs,
-        data.restecg,
-        data.thalach,
-        data.exang,
-        data.oldpeak,
-        data.slope,
-        data.ca,
-        data.thal
+        getattr(data, feat) for feat in FEATURES
     ]])
 
     features_scaled = SCALER.transform(features)
