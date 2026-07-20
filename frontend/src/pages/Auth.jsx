@@ -136,7 +136,7 @@ export default function Auth({ initialMode = 'login' }) {
               <div className="space-y-1">
                 <div className="flex justify-between items-center">
                   <label htmlFor="login-password" className="text-label-md text-on-surface-variant block">Security Password</label>
-                  <a href="#" className="text-label-sm text-secondary hover:underline">Forgot Password?</a>
+                  <Link to="/forgot-password" className="text-label-sm text-secondary hover:underline">Forgot Password?</Link>
                 </div>
                 <div className="relative">
                   <input

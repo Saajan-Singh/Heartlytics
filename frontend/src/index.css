@@ -161,3 +161,48 @@ body {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* Landing Page Styles */
+.liquid-wave-bottom {
+  border-bottom-right-radius: 120px;
+  border-bottom-left-radius: 40px;
+}
+
+.liquid-wave-top {
+  border-top-right-radius: 120px;
+  border-top-left-radius: 40px;
+}
+
+.landing-glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(11, 31, 68, 0.10);
+  box-shadow: 0 25px 50px -12px rgba(11, 31, 68, 0.18);
+}
+
+.elastic-entrance {
+  animation: elastic-slide 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes elastic-slide {
+  0% { opacity: 0; transform: translateY(40px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-15px) rotate(1deg); }
+}
+
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(183, 16, 42, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(183, 16, 42, 0.6); }
+}

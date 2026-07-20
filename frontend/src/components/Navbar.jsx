@@ -1,3 +1,4 @@
+import logo from "../assets/logo.png";
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -5,13 +6,19 @@ export default function Navbar() {
   const { isAuthenticated } = useAuth()
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-white/10 shadow-[0px_10px_30px_rgba(29,53,87,0.08)]">
+    <nav className="fixed top-0 w-full z-50 bg-[#fdfdfd] border-b border-gray-200 shadow-[0px_10px_30px_rgba(29,53,87,0.08)]">
       <div className="flex justify-between items-center px-[64px] h-20 w-full max-w-[1440px] mx-auto">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary font-bold text-headline-md" style={{ fontVariationSettings: "'FILL' 1" }}>
-            favorite
+
+        <Link to="/" className="flex items-center gap-3">
+          <img
+            src={logo}
+            alt="Heartlytics Logo"
+            className="h-14 w-19"
+          />
+          <span className="text-2xl font-bold tracking-tight leading-none flex items-center">
+            <span className="text-[#B7102A]">Heart</span>
+            <span className="text-[#0B1F44]">lytics</span>
           </span>
-          <span className="text-headline-md font-bold text-primary tracking-tight">Heartlytics</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-8">

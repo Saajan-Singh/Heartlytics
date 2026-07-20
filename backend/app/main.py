@@ -1,5 +1,7 @@
 import os
+import secrets
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 
 from fastapi import FastAPI, HTTPException, Depends
@@ -12,10 +14,12 @@ from app.predictor import predict_heart_disease
 from app.logger import logger
 from app.database import engine, Base, get_db
 from app.auth import hash_password, verify_password
-from app.auth_schemas import UserCreate, UserLogin
+from app.auth_schemas import UserCreate, UserLogin, ForgotPasswordRequest, ResetPasswordRequest
 from app.security import create_access_token, get_current_user
 from models.user import User
 from models.prediction import Prediction
+from models.password_reset import PasswordResetToken
+from app.email_service import send_reset_email
 
 # Load .env
 env_path = Path(__file__).resolve().parent.parent / ".env"
@@ -37,6 +41,10 @@ app.add_middleware(
         os.getenv("FRONTEND_URL", "http://localhost:5173"),
         "http://localhost:5173",
         "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "http://[::1]:5173",
+        "http://[::1]:3000",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -113,6 +121,96 @@ def login(
         "access_token": token,
         "token_type": "bearer"
     }
+
+
+@app.post("/forgot-password")
+def forgot_password(
+    req: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.email == req.email).first()
+    
+    # Secure: prevent email enumeration by always returning generic success
+    generic_response = {
+        "message": "If an account with that email exists, a password reset link has been sent."
+    }
+    
+    if not user:
+        return generic_response
+        
+    # Generate token
+    token = secrets.token_urlsafe(32)
+    # Expires in 30 minutes
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=30)
+    
+    # Store token in database
+    db_token = PasswordResetToken(
+        user_id=user.id,
+        reset_token=token,
+        expires_at=expires_at
+    )
+    db.add(db_token)
+    db.commit()
+    
+    # Build reset link using FRONTEND_URL environment variable
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+    reset_link = f"{frontend_url}/reset-password?token={token}"
+    
+    # Send email
+    send_reset_email(user.email, user.name, reset_link)
+    
+    return generic_response
+
+
+@app.post("/reset-password")
+def reset_password(
+    req: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    # Find token
+    db_token = db.query(PasswordResetToken).filter(
+        PasswordResetToken.reset_token == req.token,
+        PasswordResetToken.used == False
+    ).first()
+    
+    if not db_token:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or already used password reset token"
+        )
+        
+    # Check expiration
+    now = datetime.now(timezone.utc)
+    expires_at = db_token.expires_at
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+        
+    if now > expires_at:
+        raise HTTPException(
+            status_code=400,
+            detail="Password reset token has expired"
+        )
+        
+    # Find user
+    user = db.query(User).filter(User.id == db_token.user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=400,
+            detail="User not found"
+        )
+        
+    # Update password
+    user.password = hash_password(req.new_password)
+    
+    # Mark token as used
+    db_token.used = True
+    
+    db.commit()
+    
+    return {
+        "message": "Password has been reset successfully."
+    }
+
 
 
 @app.post("/predict")
