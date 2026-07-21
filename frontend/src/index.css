@@ -169,8 +169,8 @@ body {
 }
 
 .liquid-wave-top {
-  border-top-right-radius: 120px;
-  border-top-left-radius: 40px;
+  border-top-right-radius: 0px;
+  border-top-left-radius: 0;
 }
 
 .landing-glass-card {
@@ -205,4 +205,8 @@ body {
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 20px rgba(183, 16, 42, 0.3); }
   50% { box-shadow: 0 0 40px rgba(183, 16, 42, 0.6); }
+}
+
+.min-h-screen {
+  min-height: 107.8vh;
 }

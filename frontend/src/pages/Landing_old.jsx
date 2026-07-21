@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Navbar from '../components/Navbar'
+import heartImage from "../assets/heart.png";
 
 export default function Landing() {
   const canvasRef = useRef(null)
@@ -110,18 +111,46 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="relative h-[600px] w-full flex items-center justify-center">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-secondary/5 rounded-full blur-3xl opacity-50" />
-              <svg className="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 1000 1000">
-                <path
-                  className="ecg-line fill-none stroke-2"
-                  d="M0,500 L200,500 L220,450 L240,550 L260,500 L400,500 L420,300 L450,700 L480,500 L600,500 L620,480 L640,520 L660,500 L1000,500"
-                  style={{ stroke: 'rgb(158, 26, 37)' }}
-                />
-              </svg>
+            <div className="relative h-[650px] w-full flex items-center justify-center">
+
+              {/* Background Glow */}
+              <div className="absolute w-[450px] h-[450px] bg-primary/10 rounded-full blur-3xl" />
+
+              {/* Heart Image */}
+              <img
+                src={heartImage}
+                alt="Heart"
+                className="relative z-20 w-[420px] drop-shadow-[0_0_40px_rgba(183,16,42,0.4)] animate-float"
+              />
+
+              {/* Risk Score */}
+              <div className="absolute top-12 left-8 glass-card glass-edge px-6 py-4 rounded-2xl z-30 animate-floatSlow">
+                <p className="text-xs text-on-surface-variant">Risk Score</p>
+                <h3 className="text-2xl font-bold text-primary">18%</h3>
+              </div>
+
+              {/* Heart Rate */}
+              <div className="absolute top-20 right-10 glass-card glass-edge px-6 py-4 rounded-2xl z-30 animate-floatSlow2">
+                <p className="text-xs text-on-surface-variant">Heart Rate</p>
+                <h3 className="text-2xl font-bold text-secondary">72 BPM</h3>
+              </div>
+
+              {/* Confidence */}
+              <div className="absolute bottom-28 left-0 glass-card glass-edge px-6 py-4 rounded-2xl z-30 animate-floatSlow">
+                <p className="text-xs text-on-surface-variant">Confidence</p>
+                <h3 className="text-2xl font-bold text-green-600">89%</h3>
+              </div>
+
+              {/* Prediction */}
+              <div className="absolute bottom-12 right-0 glass-card glass-edge px-6 py-4 rounded-2xl z-30 animate-floatSlow2">
+                <p className="text-xs text-on-surface-variant">Prediction</p>
+                <h3 className="text-lg font-bold text-primary">
+                  Low Risk
+                </h3>
+              </div>
+
             </div>
           </div>
-
           <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none opacity-40" />
         </section>
 

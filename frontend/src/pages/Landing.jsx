@@ -67,11 +67,12 @@ export default function Landing() {
       {/* Hero Section */}
       <section className="relative pt-24 pb-12 bg-white liquid-wave-bottom min-h-screen xl:h-screen flex items-center">
         {/* Background Decorative */}
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[#B7102A]/10 to-transparent pointer-events-none" />
+        <div className="absolute top-0 -right-5 w-[52%] h-full bg-gradient-to-l from-[#B7102A]/10 to-transparent pointer-events-none" />
+        <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-[#B7102A]/10 to-transparent pointer-events-none" />
 
-        <div className="max-w-[1500px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full">
+        <div className="max-w-[1600px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full">
           {/* Hero Text */}
-          <div className="elastic-entrance z-10 lg:col-span-7">
+          <div className="elastic-entrance z-10 lg:col-span-6">
             <div className="flex flex-wrap gap-2 mb-4">
               <span className="px-3.5 py-1 rounded-full bg-[#B7102A]/10 backdrop-blur-sm border border-[#B7102A]/15 text-[#B7102A] text-[10px] uppercase tracking-widest font-bold flex items-center gap-1.5">
                 <iconify-icon icon="lucide:shield-check"></iconify-icon> HIPAA Compliant
@@ -85,16 +86,16 @@ export default function Landing() {
               Predict Heart Disease <br />Before It Happens.
             </h1>
 
-            <p className="text-[#0B1F44]/70 text-lg max-w-xl mb-6 leading-relaxed">
+            <p className="text-[#0B1F44]/85 text-lg max-w-xl mb-6 leading-relaxed">
               Heartlytics uses advanced Artificial Intelligence to analyze your cardiovascular health and provide accurate heart disease risk assessments in seconds.
             </p>
 
             <div className="flex flex-wrap gap-4">
               <Link
                 to={isAuthenticated ? '/predict' : '/register'}
-                className="bg-[#B7102A] text-white px-8 py-4 rounded-full text-base font-bold shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                className="bg-[#B7102A] text-white px-8 py-4 rounded-full text-base font-bold shadow-2xl hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 group"
               >
-                Get Started Free <iconify-icon icon="lucide:arrow-right"></iconify-icon>
+                Get Started Free <span className="inline-block transition-transform duration-200 group-hover:translate-x-1"><iconify-icon icon="lucide:arrow-right" className="flex"></iconify-icon></span>
               </Link>
               <a
                 href="#features"
@@ -121,7 +122,7 @@ export default function Landing() {
           </div>
 
           {/* Hero Visual / Dashboard Illustration */}
-          <div className="relative hidden lg:block h-[500px] elastic-entrance lg:col-span-5" style={{ animationDelay: '0.2s' }}>
+          <div className="relative hidden lg:block h-[500px] elastic-entrance lg:col-span-6" style={{ animationDelay: '0.2s' }}>
             {/* Main Dashboard Frame */}
             <div className="absolute inset-0 landing-glass-card rounded-[32px] overflow-hidden border border-white/30 shadow-2xl">
               <div className="p-5 flex flex-col h-full">
@@ -132,7 +133,6 @@ export default function Landing() {
                     <div className="w-3 h-3 rounded-full bg-yellow-400" />
                     <div className="w-3 h-3 rounded-full bg-green-400" />
                   </div>
-                  <span className="text-[10px] font-mono text-[#0B1F44]/50 tracking-widest uppercase">Health.Analysis.v2.4</span>
                 </div>
 
                 {/* Dashboard Content */}
@@ -149,7 +149,7 @@ export default function Landing() {
                       </div>
                       <div className="h-10 w-full mt-1.5">
                         <svg viewBox="0 0 100 30" className="w-full h-full">
-                          <path d="M0 15 Q 10 0, 20 15 T 40 15 T 60 15 T 80 15 T 100 15" fill="none" stroke="#F87171" strokeWidth="2" className="ecg-line" />
+                          <path d="M 0 15 L 20 15 Q 25 12, 30 15 L 35 15 L 36.5 19 L 39 1 L 41.5 29 L 43.5 15 Q 49.5 11, 56 15 L 100 15" fill="none" stroke="#F87171" strokeWidth="2" strokeLinejoin="miter" strokeLinecap="square" className="ecg-line" />
                         </svg>
                       </div>
                     </div>
@@ -159,7 +159,7 @@ export default function Landing() {
                         <div className="relative w-14 h-14">
                           <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90">
                             <path className="text-[#0B1F44]/10" stroke="currentColor" strokeWidth="4" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <path className="text-[#B7102A]" stroke="currentColor" strokeWidth="4" stroke-dasharray="12, 100" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path className="text-[#B7102A]" stroke="currentColor" strokeWidth="4" strokeDasharray="12, 100" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                           </svg>
                           <div className="absolute inset-0 flex items-center justify-center">
                             <span className="text-xs font-bold text-[#0B1F44]">12%</span>
@@ -174,15 +174,49 @@ export default function Landing() {
                   </div>
 
                   {/* Right Side: AI Heart Scanning */}
-                  <div className="bg-white/5 rounded-xl border border-[#0B1F44]/10 relative overflow-hidden flex flex-col items-center justify-center p-4 shadow-sm">
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#B7102A]/10 to-transparent" />
-                    <div className="relative z-10 w-full h-full flex flex-col items-center">
-                      <span className="text-[10px] text-[#0B1F44]/45 uppercase tracking-widest font-bold self-start mb-2">3D Scan</span>
-                      <div className="flex-1 flex items-center justify-center animate-float">
-                        <iconify-icon icon="mdi:heart-flash" className="text-7xl text-[#B7102A] drop-shadow-[0_0_15px_rgba(183,16,42,0.25)]"></iconify-icon>
+                  <div className="bg-white/5 rounded-xl border border-[#0B1F44]/10 relative overflow-hidden flex flex-col p-4 shadow-sm h-full">
+                    {/* Background grid */}
+                    <div className="absolute inset-0 bg-[linear-gradient(rgba(11,31,68,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(11,31,68,0.03)_1px,transparent_1px)] bg-[size:12px_12px] opacity-60" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#B7102A]/10 to-transparent pointer-events-none" />
+                    
+                    <div className="relative z-10 w-full h-full flex flex-col justify-between flex-1">
+                      <div className="flex justify-between items-center w-full mb-1">
+                        <span className="text-[10px] text-[#0B1F44]/45 uppercase tracking-widest font-bold">3D Cardio-Scan</span>
+                        <span className="text-[8px] bg-green-500/10 text-green-600 px-1.5 py-0.5 rounded font-mono font-bold animate-pulse">LIVE</span>
                       </div>
-                      <div className="w-full h-1 bg-[#0B1F44]/10 rounded-full mt-2">
-                        <div className="h-full bg-[#B7102A] rounded-full w-2/3" />
+                      
+                      {/* Scanning visual */}
+                      <div className="flex-1 flex flex-col items-center justify-center relative w-full my-2">
+                        {/* Scanning Crosshair/Circles */}
+                        <div className="absolute w-20 h-20 rounded-full border border-[#B7102A]/10 animate-[ping_3s_infinite]" />
+                        <div className="absolute w-28 h-28 rounded-full border border-[#B7102A]/5 animate-[ping_4s_infinite]" />
+                        
+                        <div className="animate-float-slow">
+                          <iconify-icon icon="mdi:heart-flash" className="text-5xl text-[#B7102A] drop-shadow-[0_0_15px_rgba(183,16,42,0.25)]"></iconify-icon>
+                        </div>
+                      </div>
+                      
+                      {/* Mini stats grid */}
+                      <div className="grid grid-cols-2 gap-2 text-left mb-2.5">
+                        <div className="bg-white/50 rounded-lg p-1.5 border border-[#0B1F44]/5">
+                          <span className="text-[8px] text-[#0B1F44]/45 uppercase block font-bold">LAD Stenosis</span>
+                          <span className="text-[10px] font-bold text-green-600 font-mono leading-none">0% (None)</span>
+                        </div>
+                        <div className="bg-white/50 rounded-lg p-1.5 border border-[#0B1F44]/5">
+                          <span className="text-[8px] text-[#0B1F44]/45 uppercase block font-bold">Myocardium</span>
+                          <span className="text-[10px] font-bold text-[#0B1F44] font-mono leading-none">98% Normal</span>
+                        </div>
+                      </div>
+
+                      {/* Progress scanning indicator */}
+                      <div className="w-full space-y-1 mt-auto">
+                        <div className="flex justify-between text-[8px] font-bold text-[#0B1F44]/40">
+                          <span>AI PROCESSING</span>
+                          <span>85% STABLE</span>
+                        </div>
+                        <div className="w-full h-1 bg-[#0B1F44]/5 rounded-full overflow-hidden">
+                          <div className="w-[85%] h-full bg-[#B7102A] rounded-full animate-[pulse_1.5s_infinite]" />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -191,7 +225,7 @@ export default function Landing() {
             </div>
 
             {/* Floating Accent Cards */}
-            <div className="absolute -top-8 -right-8 w-44 animate-float-slow landing-glass-card rounded-2xl p-4 shadow-2xl border border-[#0B1F44]/10">
+            <div className="z-20 absolute -top-8 -right-8 w-44 animate-float-slow landing-glass-card rounded-2xl p-4 shadow-[0_20px_50px_rgba(11,31,68,0.22)] border border-white/40 hover:scale-105 transition-all duration-300 backdrop-blur-2xl">
               <div className="flex items-center gap-2 mb-1.5">
                 <div className="w-7 h-7 rounded-full bg-green-500/20 flex items-center justify-center">
                   <iconify-icon icon="lucide:shield-check" className="text-green-500 text-sm"></iconify-icon>
@@ -201,7 +235,7 @@ export default function Landing() {
               <p className="text-2xl font-bold text-[#0B1F44]">98.4%</p>
             </div>
 
-            <div className="absolute -bottom-8 -left-8 w-52 animate-float landing-glass-card rounded-2xl p-4 shadow-2xl border border-[#0B1F44]/10" style={{ animationDelay: '1s' }}>
+            <div className="z-20 absolute -bottom-8 -left-8 w-52 animate-float landing-glass-card rounded-2xl p-4 shadow-[0_20px_50px_rgba(11,31,68,0.22)] border border-white/40 hover:scale-105 transition-all duration-300 backdrop-blur-2xl" style={{ animationDelay: '1s' }}>
               <p className="text-[9px] text-[#0B1F44]/50 uppercase font-bold tracking-widest mb-2.5">Latest Scan</p>
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
@@ -303,29 +337,15 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Credibility Logo Ticker */}
-      <section className="bg-white py-16 overflow-hidden">
-        <div className="max-w-[1500px] mx-auto px-6">
-          <p className="text-center text-xs font-bold text-gray-400 uppercase tracking-widest mb-10">Trusted by World-Class Institutions</p>
-          <div className="flex justify-between items-center opacity-40 grayscale gap-12 flex-wrap">
-            <iconify-icon icon="simple-icons:mayoclinic" className="text-4xl"></iconify-icon>
-            <iconify-icon icon="simple-icons:pfizer" className="text-4xl"></iconify-icon>
-            <iconify-icon icon="simple-icons:moderna" className="text-4xl"></iconify-icon>
-            <iconify-icon icon="simple-icons:merck" className="text-4xl"></iconify-icon>
-            <iconify-icon icon="simple-icons:johnsonandjohnson" className="text-4xl"></iconify-icon>
-          </div>
-        </div>
-      </section>
-
       {/* Final CTA Section */}
       <section id="cta" className="relative py-32 bg-[#FDFDFD] overflow-hidden">
         {/* Background blobs */}
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-[#B7102A]/20 blur-[120px] rounded-full" />
-        <div className="absolute -bottom-20 -left-20 w-96 h-96 bg-blue-500/10 blur-[120px] rounded-full" />
+        <div className="absolute top-0 -right-5 w-[52%] h-full bg-gradient-to-l from-[#B7102A]/10 to-transparent pointer-events-none" />
+        <div className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-[#B7102A]/10 to-transparent pointer-events-none" />
 
         <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
           <h2 className="text-5xl md:text-6xl font-bold text-[#0B1F44] tracking-tight mb-8 leading-tight">
-            Ready to Assess Your <span className="text-[#B7102A]">Heart Health?</span>
+            Ready to Assess Your <br /><span className="text-[#B7102A]">Heart Health?</span>
           </h2>
           <p className="text-[#0B1F44]/60 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
             Join thousands of proactive users who are taking charge of their cardiovascular future with AI-driven insights.
